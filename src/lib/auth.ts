@@ -100,6 +100,42 @@ export async function seedInitialAdmin(): Promise<void> {
 }
 
 /**
+ * Ensures the standard Editor account exists.
+ * Editors can add/change media placements and content, but cannot delete anything.
+ * Password can be overridden with EDITOR_USER_PASSWORD environment variable.
+ */
+export async function seedEditorUser(): Promise<void> {
+  const editorEmail = "editor.beetrix360@beesocialpk.com";
+
+  const existing = await queryDbByPk<UserRecord>("USER");
+  const alreadyExists = existing.some(
+    (u) => u.email && u.email.toLowerCase() === editorEmail
+  );
+  if (alreadyExists) return;
+
+  // Never seed ahead of the initial admin: seedInitialAdmin() only creates the
+  // first account while the store is empty, so the editor must wait for it.
+  const hasAdmin = existing.some((u) => u.role === "admin");
+  if (!hasAdmin) return;
+
+  const password = process.env.EDITOR_USER_PASSWORD?.trim() || "Editor@360!";
+  const salt = await bcrypt.genSalt(10);
+  const hash = await bcrypt.hash(password, salt);
+
+  const editor: UserRecord = {
+    id: "usr_editor_beetrix360",
+    email: editorEmail,
+    name: "Editor",
+    role: "editor",
+    passwordHash: hash,
+    createdAt: new Date().toISOString(),
+  };
+
+  await putDbItem("USER", editor.id, editor);
+  console.log(`[AUTH] Seeded Editor account ${editorEmail} (role: editor).`);
+}
+
+/**
  * Sign session token.
  */
 export async function createSessionToken(user: UserProfile): Promise<string> {
@@ -197,6 +233,7 @@ export async function clearSessionCookie() {
  */
 export async function getAllUsers(): Promise<UserProfile[]> {
   await seedInitialAdmin();
+  await seedEditorUser();
   const records = await queryDbByPk<UserRecord>("USER");
   return records.map(({ passwordHash: _, ...rest }) => rest);
 }
@@ -258,6 +295,7 @@ export async function updateUserPassword(idOrEmail: string, newPassword: string)
 
 export async function authenticateUser(email: string, password: string): Promise<UserProfile | null> {
   await seedInitialAdmin();
+  await seedEditorUser();
   const all = await queryDbByPk<UserRecord>("USER");
   const user = all.find((u) => u.email.toLowerCase() === email.toLowerCase().trim());
   if (!user) return null;

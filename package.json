@@ -10,13 +10,15 @@
     "typecheck": "tsc --noEmit",
     "migrate": "node scripts/run-migrate.js",
     "smoke-check": "node scripts/run-smoke-check.js",
-    "reset-password": "node scripts/reset-admin-password.js"
+    "reset-password": "node scripts/reset-admin-password.js",
+    "seed-editor": "node scripts/seed-editor-user.js"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1152.0",
     "@aws-sdk/client-s3": "^3.1153.0",
     "@aws-sdk/lib-dynamodb": "^3.1152.0",
     "@fortawesome/fontawesome-free": "6.7.2",
+    "@smithy/node-http-handler": "^4.14.2",
     "bcryptjs": "^3.0.3",
     "gsap": "3.13.0",
     "jose": "^6.2.12",

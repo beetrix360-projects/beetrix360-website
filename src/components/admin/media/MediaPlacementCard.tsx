@@ -6,6 +6,8 @@ import type { MediaPlaceholderSlotView, MediaSourceType, MediaType } from "@/lib
 interface MediaPlacementCardProps {
   slot: MediaPlaceholderSlotView;
   categoryLabel: string;
+  /** When false (editor role), the Remove / Delete buttons are hidden entirely. */
+  canDelete?: boolean;
   onSaved: (updatedSlot: MediaPlaceholderSlotView, applyScope: "page" | "category" | "all", updatedCount: number) => void;
   onReset: (slotId: string) => void;
 }
@@ -13,6 +15,7 @@ interface MediaPlacementCardProps {
 export function MediaPlacementCard({
   slot,
   categoryLabel,
+  canDelete = true,
   onSaved,
   onReset,
 }: MediaPlacementCardProps) {
@@ -115,31 +118,62 @@ export function MediaPlacementCard({
     }
 
     setSaving(true);
+    const controller = new AbortController();
+    // Abort if the server stalls so the user gets a clear message instead of
+    // a raw browser network error (e.g. QUIC_NETWORK_IDLE_TIMEOUT).
+    const timeoutId = window.setTimeout(() => controller.abort(), 45_000);
     try {
-      const res = await fetch(
-        `/api/admin/media-placements/${encodeURIComponent(slot.id)}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            pageSlug: slot.pageSlug,
-            placeholderKey: slot.placeholderKey,
-            label: slot.label,
-            mediaType,
-            sourceType,
-            mediaUrl: trimmedUrl,
-            altText: trimmedAlt,
-            seoTitle: seoTitle.trim(),
-            seoDescription: seoDescription.trim(),
-            dimensions: slot.dimensions,
-            applyScope,
-          }),
-        }
-      );
+      let res: Response;
+      let data: any = null;
+      let attempt = 0;
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to save placement");
+      for (;;) {
+        attempt++;
+        try {
+          res = await fetch(
+            `/api/admin/media-placements/${encodeURIComponent(slot.id)}`,
+            {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                pageSlug: slot.pageSlug,
+                placeholderKey: slot.placeholderKey,
+                label: slot.label,
+                mediaType,
+                sourceType,
+                mediaUrl: trimmedUrl,
+                altText: trimmedAlt,
+                seoTitle: seoTitle.trim(),
+                seoDescription: seoDescription.trim(),
+                dimensions: slot.dimensions,
+                applyScope,
+              }),
+              signal: controller.signal,
+            }
+          );
+          try {
+            data = await res.json();
+          } catch {
+            data = null; // Non-JSON body (proxy error page, empty response, ...)
+          }
+          break;
+        } catch (err: any) {
+          // One automatic retry for transient network failures (dropped
+          // connection / QUIC idle timeout). PUT is idempotent, so retrying
+          // the same payload is safe.
+          const isNetworkError = err instanceof TypeError;
+          if (isNetworkError && attempt === 1) continue;
+          throw err;
+        }
+      }
+
+      if (!res!.ok) {
+        throw new Error(
+          data?.error || `Server error (${res!.status}) while saving the placement.`
+        );
+      }
+      if (!data?.placement) {
+        throw new Error("Unexpected response from the server. Please try again.");
       }
 
       const updatedSlot: MediaPlaceholderSlotView = {
@@ -155,13 +189,28 @@ export function MediaPlacementCard({
           : "Saved & indexed in page <head> + JSON-LD!"
       );
     } catch (err: any) {
-      setErrorMsg(err?.message || "Failed to save placement");
+      if (err?.name === "AbortError") {
+        setErrorMsg(
+          "Save timed out — the server took too long to respond. Your change was NOT saved. Please try again."
+        );
+      } else if (err instanceof TypeError) {
+        setErrorMsg(
+          "Network error — could not reach the server. Your change was NOT saved. Please check your connection and try again."
+        );
+      } else {
+        setErrorMsg(err?.message || "Failed to save placement");
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setSaving(false);
     }
   }
 
   async function handleRemoveMedia() {
+    if (!canDelete) {
+      setErrorMsg("Your role cannot delete or remove media placements.");
+      return;
+    }
     setErrorMsg(null);
     setSuccessMsg(null);
     setRemoving(true);
@@ -520,19 +569,25 @@ export function MediaPlacementCard({
       </div>
 
       {/* Card Footer Actions */}
-      <div className="p-4 border-t border-white/10 bg-black/20 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={handleRemoveMedia}
-          disabled={removing || (!hasActiveMedia && !slot.isCustomSlot)}
-          className="px-3 py-2 rounded-lg text-xs font-medium text-white/60 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition disabled:opacity-30 disabled:pointer-events-none"
-        >
-          {removing
-            ? "Resetting..."
-            : slot.isCustomSlot
-              ? "Delete Slot"
-              : "Remove / Reset"}
-        </button>
+      <div
+        className={`p-4 border-t border-white/10 bg-black/20 flex items-center gap-2 ${
+          canDelete ? "justify-between" : "justify-end"
+        }`}
+      >
+        {canDelete && (
+          <button
+            type="button"
+            onClick={handleRemoveMedia}
+            disabled={removing || (!hasActiveMedia && !slot.isCustomSlot)}
+            className="px-3 py-2 rounded-lg text-xs font-medium text-white/60 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition disabled:opacity-30 disabled:pointer-events-none"
+          >
+            {removing
+              ? "Resetting..."
+              : slot.isCustomSlot
+                ? "Delete Slot"
+                : "Remove / Reset"}
+          </button>
+        )}
 
         <button
           type="button"

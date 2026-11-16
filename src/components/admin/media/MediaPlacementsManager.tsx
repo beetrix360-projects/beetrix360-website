@@ -19,12 +19,17 @@ export interface CategorySummary {
 interface MediaPlacementsManagerProps {
   initialCategories: CategorySummary[];
   initialGroups: PageMediaGroup[];
+  userRole?: string;
 }
 
 export function MediaPlacementsManager({
   initialCategories,
   initialGroups,
+  userRole = "admin",
 }: MediaPlacementsManagerProps) {
+  // Editors can add and change media placements but must never delete anything.
+  const canDelete = ["admin", "moderator"].includes(userRole);
+
   const [groups, setGroups] = useState<PageMediaGroup[]>(initialGroups);
   const [selectedCategory, setSelectedCategory] = useState<string>(
     initialCategories[0]?.id || "home"
@@ -559,6 +564,7 @@ export function MediaPlacementsManager({
               key={slot.id}
               slot={slot}
               categoryLabel={activeCategoryLabel}
+              canDelete={canDelete}
               onSaved={handleSlotSaved}
               onReset={handleSlotReset}
             />

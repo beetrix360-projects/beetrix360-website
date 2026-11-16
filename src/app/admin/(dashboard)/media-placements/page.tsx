@@ -46,6 +46,7 @@ export default async function AdminMediaPlacementsPage() {
       <MediaPlacementsManager
         initialCategories={categories}
         initialGroups={groups}
+        userRole={user.role}
       />
     </div>
   );

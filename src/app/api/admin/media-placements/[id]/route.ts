@@ -15,6 +15,7 @@ interface RouteContext {
 }
 
 export async function PUT(request: Request, context: RouteContext) {
+  const startedAt = Date.now();
   try {
     const user = await getSessionUser();
     if (!user || !canUpdate(user)) {
@@ -76,6 +77,12 @@ export async function PUT(request: Request, context: RouteContext) {
       // Non-fatal
     }
 
+    console.log(
+      `[PUT /api/admin/media-placements/[id]] ${decodedId} (scope: ${applyScope}) completed in ${
+        Date.now() - startedAt
+      }ms`
+    );
+
     return NextResponse.json({
       ok: true,
       placement: result.primary,
@@ -93,8 +100,16 @@ export async function PUT(request: Request, context: RouteContext) {
 export async function DELETE(_request: Request, context: RouteContext) {
   try {
     const user = await getSessionUser();
-    if (!user || (!canUpdate(user) && !canDelete(user))) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    // Deleting / removing placements is restricted to roles with delete rights.
+    // The "editor" role can add and change media but must never delete anything.
+    if (!user || !canDelete(user)) {
+      return NextResponse.json(
+        {
+          error:
+            "Forbidden: Only Administrators and Moderators can delete or remove media placements.",
+        },
+        { status: 403 }
+      );
     }
 
     const { id } = await context.params;

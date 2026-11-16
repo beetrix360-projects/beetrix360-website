@@ -11,6 +11,7 @@ import {
   DeleteCommand,
   ScanCommand,
 } from "@aws-sdk/lib-dynamodb";
+import { NodeHttpHandler } from "@smithy/node-http-handler";
 import fs from "fs";
 import path from "path";
 import type { PageRecordV2, RedirectRecord, NavigationRecord } from "./types";
@@ -40,6 +41,14 @@ const rawClient =
               secretAccessKey: secretAccessKey!,
             }
           : undefined, // AWS SDK automatically uses IAM Service Role when undefined
+        // Fail fast instead of hanging indefinitely: without these timeouts a
+        // stalled connection to DynamoDB blocks API routes until the browser
+        // gives up ("Failed to fetch" / QUIC_NETWORK_IDLE_TIMEOUT).
+        requestHandler: new NodeHttpHandler({
+          connectionTimeout: 5_000, // 5s to establish TCP/TLS connection
+          requestTimeout: 15_000, // 15s for the server to respond
+        }),
+        maxAttempts: 2, // 1 retry max (~20s worst case per operation)
       })
     : null;
 
