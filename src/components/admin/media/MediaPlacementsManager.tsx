@@ -314,170 +314,159 @@ export function MediaPlacementsManager({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider bg-pink-50 text-bx-pink border border-pink-200 font-semibold">
-              Media &amp; SEO
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
-              {totalConfiguredSlots} / {totalWebsiteSlots} Mapped
-            </span>
-          </div>
           <h1 className="text-2xl font-bold font-heading text-neutral-900 tracking-tight">
-            Media &amp; SEO Placements
+            Images &amp; Videos
           </h1>
-          <p className="text-xs text-neutral-500 mt-1">
-            Manage images, videos, and ALT metadata across {totalWebsitePages} pages.
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {totalConfiguredSlots} of {totalWebsiteSlots} slots filled across {totalWebsitePages} pages.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleSyncToDynamoDb}
             disabled={syncingDb}
-            className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-700 transition flex items-center gap-2 disabled:opacity-50"
-            title="Sync seed placements to AWS DynamoDB"
+            className="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-neutral-200 hover:border-emerald-200 text-xs font-medium text-neutral-700 hover:text-emerald-700 transition disabled:opacity-50"
+            title="Sync default placeholders to database"
           >
-            <span>{syncingDb ? "Syncing..." : "Sync Database"}</span>
+            {syncingDb ? "Syncing..." : "Sync"}
           </button>
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-bx-pink text-xs font-semibold text-white transition flex items-center gap-1.5 shadow-xs"
+            className="px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-bx-pink text-xs font-semibold text-white transition flex items-center gap-1.5 shadow-xs"
           >
-            <span className="text-base leading-none">+</span>
-            <span>Add Placeholder</span>
+            <span className="text-sm leading-none">+</span>
+            <span>Add Slot</span>
           </button>
         </div>
       </div>
 
       {syncMessage && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-mono text-emerald-700 flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
           <span>{syncMessage}</span>
         </div>
       )}
 
-      {/* Category Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        {categories.map((cat) => {
-          const isActive = selectedCategory === cat.id && !pageSearch.trim();
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => handleSelectCategory(cat.id)}
-              className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-2 ${
-                isActive
-                  ? "bg-bx-pink text-white border-bx-pink shadow-xs"
-                  : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-300 hover:text-neutral-900"
-              }`}
+      {/* Simple Dropdown Picker: Section + Page + Search */}
+      <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          {/* Category Dropdown */}
+          <div className="md:col-span-3">
+            <label
+              htmlFor="media-category-select"
+              className="block text-[11px] font-semibold text-neutral-600 mb-1"
             >
-              <span>{cat.label}</span>
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
-                  isActive
-                    ? "bg-white/25 text-white"
-                    : cat.configuredSlots > 0
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-neutral-100 text-neutral-500"
-                }`}
-              >
-                {cat.configuredSlots}/{cat.totalSlots}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              Section
+            </label>
+            <select
+              id="media-category-select"
+              value={selectedCategory}
+              onChange={(e) => handleSelectCategory(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl bg-neutral-50 border border-neutral-200 text-xs font-medium text-neutral-900 focus:bg-white focus:outline-none focus:border-bx-pink cursor-pointer"
+            >
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.label} ({cat.configuredSlots}/{cat.totalSlots})
+                </option>
+              ))}
+            </select>
+          </div>
 
-      {/* Page Tabs & Search */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-4 space-y-3 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-            Pages ({filteredPages.length})
-          </span>
+          {/* Page Dropdown */}
+          <div className="md:col-span-5">
+            <label
+              htmlFor="media-page-select"
+              className="block text-[11px] font-semibold text-neutral-600 mb-1"
+            >
+              Page ({filteredPages.length})
+            </label>
+            <select
+              id="media-page-select"
+              value={activePageGroup?.pageSlug || ""}
+              onChange={(e) => setSelectedPageSlug(e.target.value)}
+              disabled={filteredPages.length === 0}
+              className="w-full px-3 py-2.5 rounded-xl bg-neutral-50 border border-neutral-200 text-xs font-medium text-neutral-900 focus:bg-white focus:outline-none focus:border-bx-pink cursor-pointer disabled:opacity-50"
+            >
+              {filteredPages.length === 0 ? (
+                <option value="">No matching pages</option>
+              ) : (
+                filteredPages.map((pg) => {
+                  const configured = pg.placements.filter((p) => p.isConfigured).length;
+                  return (
+                    <option key={pg.pageSlug} value={pg.pageSlug}>
+                      {pg.pageTitle} ({configured}/{pg.placements.length})
+                    </option>
+                  );
+                })
+              )}
+            </select>
+          </div>
 
-          <div className="relative w-full md:w-72">
+          {/* Search Pages */}
+          <div className="md:col-span-3">
+            <label
+              htmlFor="media-page-search"
+              className="block text-[11px] font-semibold text-neutral-600 mb-1"
+            >
+              Find any page
+            </label>
             <input
+              id="media-page-search"
               type="search"
               value={pageSearch}
-              onChange={(e) => setPageSearch(e.target.value)}
-              placeholder="Search page title or slug..."
-              className="w-full px-3.5 py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:border-bx-pink"
+              onChange={(e) => {
+                const val = e.target.value;
+                setPageSearch(val);
+                const q = val.trim().toLowerCase();
+                if (q) {
+                  const firstMatch = groups.find(
+                    (g) =>
+                      g.pageTitle.toLowerCase().includes(q) ||
+                      g.pageSlug.toLowerCase().includes(q) ||
+                      g.pagePath.toLowerCase().includes(q)
+                  );
+                  if (firstMatch) setSelectedPageSlug(firstMatch.pageSlug);
+                }
+              }}
+              placeholder="Type page name..."
+              className="w-full px-3 py-2.5 rounded-xl bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:border-bx-pink"
             />
           </div>
-        </div>
 
-        {/* Horizontal Scrollable Page Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5">
-          {filteredPages.map((pg) => {
-            const isSelected = activePageGroup?.pageSlug === pg.pageSlug;
-            const configured = pg.placements.filter((p) => p.isConfigured).length;
-            return (
-              <button
-                key={pg.pageSlug}
-                type="button"
-                onClick={() => setSelectedPageSlug(pg.pageSlug)}
-                className={`shrink-0 px-3.5 py-2 rounded-xl text-left border transition flex items-center gap-2.5 ${
-                  isSelected
-                    ? "bg-pink-50 text-neutral-900 border-pink-300 font-semibold shadow-2xs"
-                    : "bg-neutral-50/70 text-neutral-700 border-neutral-200 hover:border-neutral-300 hover:bg-neutral-100"
-                }`}
+          {/* View Live Button */}
+          <div className="md:col-span-1">
+            {activePageGroup && (
+              <a
+                href={activePageGroup.pagePath}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full px-3 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-semibold text-blue-700 transition inline-flex items-center justify-center whitespace-nowrap"
+                title={`Open ${activePageGroup.pagePath} in a new tab`}
               >
-                <div className="min-w-0">
-                  <div className="text-xs truncate max-w-[200px]">
-                    {pg.pageTitle}
-                  </div>
-                  <div
-                    className={`text-[10px] font-mono truncate max-w-[200px] ${
-                      isSelected ? "text-bx-pink" : "text-neutral-400"
-                    }`}
-                  >
-                    {pg.pagePath}
-                  </div>
-                </div>
-                <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold ${
-                    isSelected
-                      ? configured > 0
-                        ? "bg-emerald-600 text-white"
-                        : "bg-pink-100 text-bx-pink"
-                      : configured > 0
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-neutral-200/70 text-neutral-500"
-                  }`}
-                >
-                  {configured}/{pg.placements.length}
-                </span>
-              </button>
-            );
-          })}
+                Open ↗
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Active Page Bar & Slot Filters */}
+      {/* Slim Filter Row */}
       {activePageGroup && (
-        <div className="rounded-2xl border border-neutral-200 bg-white p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-base font-bold font-heading text-neutral-900">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-sm font-semibold text-neutral-900 truncate">
               {activePageGroup.pageTitle}
-            </h2>
-            <span className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-neutral-100 text-neutral-600 border border-neutral-200">
+            </span>
+            <span className="text-xs font-mono text-neutral-400 truncate hidden sm:inline">
               {activePageGroup.pagePath}
             </span>
-            <a
-              href={activePageGroup.pagePath}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition"
-            >
-              <span>View Live</span>
-              <span>↗</span>
-            </a>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -502,7 +491,7 @@ export function MediaPlacementsManager({
                     : "text-neutral-500 hover:text-neutral-800"
                 }`}
               >
-                Mapped (
+                Added (
                 {
                   activePageGroup.placements.filter((p) => p.isConfigured)
                     .length
