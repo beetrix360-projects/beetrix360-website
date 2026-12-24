@@ -43,12 +43,13 @@ for (const groupId of ["01", "02", "03", "04", "05", "06"] as ServiceGroupId[]) 
   const mod = GROUPS[groupId];
   for (const p of mod.groupRuntime.PAGES) {
     const cleanPath = normalizePath(p.path);
+    const resolvedName = p.name || p.short || (p.title ? String(p.title).split("|")[0].trim() : "") || p.id;
     const meta: ServicePageMeta = {
       id: p.id,
       path: cleanPath,
       col: p.col,
-      name: p.name,
-      short: p.short || p.name,
+      name: resolvedName,
+      short: p.short || resolvedName,
       kw: p.kw || "",
       title: p.title,
       desc: p.desc,
