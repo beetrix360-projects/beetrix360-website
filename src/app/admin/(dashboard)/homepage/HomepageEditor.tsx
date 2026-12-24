@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Save,
   CheckCircle2,
@@ -14,10 +15,10 @@ import {
   Calendar,
   PhoneCall,
   Search,
+  Image as ImageIcon,
 } from "lucide-react";
 import type { HomepageContent } from "@/lib/types";
 import { saveHomepageAction } from "../../actions";
-import { ImageUploadField } from "@/components/admin/ImageUploadField";
 
 interface Props {
   initialContent: HomepageContent;
@@ -272,17 +273,22 @@ export function HomepageEditor({ initialContent, userRole }: Props) {
                 </div>
 
                 <div className="pt-4 border-t border-neutral-200">
-                  <ImageUploadField
-                    label="Hero Custom Banner / Showcase Image"
-                    value={content.hero.image || ""}
-                    onChange={(url) =>
-                      setContent({
-                        ...content,
-                        hero: { ...content.hero, image: url },
-                      })
-                    }
-                    helperText="Upload a showcase banner or graphic for the homepage hero. Saves to S3 & CDN."
-                  />
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 rounded-xl bg-neutral-50 border border-neutral-200">
+                    <div className="flex items-start gap-2.5">
+                      <ImageIcon className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
+                      <p className="text-xs text-neutral-600 leading-relaxed">
+                        Homepage hero media (showreel video) is managed centrally in{" "}
+                        <span className="font-semibold text-neutral-900">Media &amp; SEO Placements</span>{" "}
+                        so ALT text, OpenGraph tags, and JSON-LD stay in sync.
+                      </p>
+                    </div>
+                    <Link
+                      href="/admin/media-placements"
+                      className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-white border border-neutral-200 hover:border-rose-300 text-xs font-medium text-neutral-800 whitespace-nowrap transition-colors"
+                    >
+                      Open Media Placements
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -495,17 +501,20 @@ export function HomepageEditor({ initialContent, userRole }: Props) {
                       />
                     </div>
 
-                    <div className="pt-2 border-t border-neutral-200">
-                      <ImageUploadField
-                        label={`Pillar ${pillar.number} Card Image`}
-                        value={pillar.image || ""}
-                        onChange={(url) => {
-                          const newCards = [...content.pillars.cards];
-                          newCards[idx].image = url;
-                          setContent({ ...content, pillars: { ...content.pillars, cards: newCards } });
-                        }}
-                        helperText="Upload a card mockup or visual to replace the striped placeholder."
-                      />
+                    <div className="pt-2 border-t border-neutral-200 flex items-center justify-between gap-2 text-[11px] text-neutral-500">
+                      <span className="flex items-center gap-1.5">
+                        <ImageIcon className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                        Card media is managed via slot{" "}
+                        <code className="font-mono text-neutral-700 bg-neutral-100 px-1.5 py-0.5 rounded">
+                          pillar_card_0{idx + 1}
+                        </code>
+                      </span>
+                      <Link
+                        href="/admin/media-placements"
+                        className="font-medium text-rose-600 hover:text-rose-700 whitespace-nowrap"
+                      >
+                        Edit in Media Placements →
+                      </Link>
                     </div>
                   </div>
                 ))}

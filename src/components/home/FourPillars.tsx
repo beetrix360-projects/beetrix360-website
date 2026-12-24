@@ -61,12 +61,7 @@ export function FourPillars({ p }: PillarsProps) {
           <div id="stack" className="relative lg:h-[600px]">
             {p.cards.map((c, i) => {
               const slotKey = `pillar_card_0${i + 1}`;
-              const fallbackPh = c.image ? (
-                <div className="col-span-3 rounded-2xl overflow-hidden border border-bx-border bg-neutral-900/5 relative flex items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.image} alt={c.title} className="w-full h-full object-cover" />
-                </div>
-              ) : (
+              const fallbackPh = (
                 <Ph icon={c.placeholder.icon} lines={c.placeholder.lines} className="col-span-3 rounded-2xl" />
               );
               const ph = (
