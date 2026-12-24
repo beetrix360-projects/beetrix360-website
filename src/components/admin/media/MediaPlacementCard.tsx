@@ -238,63 +238,63 @@ export function MediaPlacementCard({
   const altLength = altText.trim().length;
   const altStatusColor =
     altLength === 0
-      ? "text-red-400"
+      ? "text-red-500"
       : altLength >= 30 && altLength <= 135
-        ? "text-[#00c864]"
-        : "text-amber-400";
+        ? "text-emerald-600"
+        : "text-amber-600";
 
   const hasActiveMedia = Boolean(mediaUrl.trim());
 
   return (
     <div
-      className={`rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
+      className={`rounded-2xl border transition-all duration-200 flex flex-col justify-between bg-white shadow-xs ${
         hasActiveMedia
-          ? "border-[#00c864]/40 bg-[#14141d] shadow-lg shadow-[#00c864]/5"
-          : "border-white/10 bg-[#12121a] hover:border-white/20"
+          ? "border-emerald-200"
+          : "border-neutral-200 hover:border-neutral-300"
       }`}
     >
       {/* Card Header */}
-      <div className="p-5 border-b border-white/10 flex items-start justify-between gap-3">
+      <div className="p-4 border-b border-neutral-100 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#ff2d78]/15 text-[#ff2d78] border border-[#ff2d78]/30">
+          <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-pink-50 text-bx-pink border border-pink-200">
               {slot.placeholderKey}
             </span>
             {slot.dimensions && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono bg-white/5 text-white/60 border border-white/10">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono bg-neutral-100 text-neutral-500 border border-neutral-200">
                 {slot.dimensions}
               </span>
             )}
             {slot.isCustomSlot && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-[#2d7aff]/15 text-[#2d7aff] border border-[#2d7aff]/30">
-                Custom Key
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                Custom
               </span>
             )}
           </div>
-          <h3 className="text-sm font-semibold text-white leading-snug break-words">
+          <h3 className="text-sm font-semibold text-neutral-900 leading-snug break-words">
             {slot.label}
           </h3>
         </div>
 
         <span
-          className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+          className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
             hasActiveMedia
-              ? "bg-[#00c864]/15 text-[#00c864] border border-[#00c864]/30"
-              : "bg-white/5 text-white/45 border border-white/10"
+              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+              : "bg-neutral-100 text-neutral-500 border border-neutral-200"
           }`}
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              hasActiveMedia ? "bg-[#00c864]" : "bg-white/30"
+              hasActiveMedia ? "bg-emerald-500" : "bg-neutral-400"
             }`}
           />
-          {hasActiveMedia ? "Mapped" : "Placeholder"}
+          {hasActiveMedia ? "Mapped" : "Empty"}
         </span>
       </div>
 
       {/* Live Preview Box */}
-      <div className="p-5 space-y-4 flex-1">
-        <div className="relative w-full h-44 rounded-xl overflow-hidden bg-black/50 border border-white/10 flex items-center justify-center group">
+      <div className="p-4 space-y-3.5 flex-1">
+        <div className="relative w-full h-44 rounded-xl overflow-hidden bg-neutral-50 border border-neutral-200 flex items-center justify-center group">
           {hasActiveMedia ? (
             mediaType === "VIDEO" ? (
               <video
@@ -315,19 +315,19 @@ export function MediaPlacementCard({
             )
           ) : (
             <div className="text-center px-4 py-6">
-              <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-2 text-white/40 text-lg">
+              <div className="w-10 h-10 rounded-xl bg-white border border-neutral-200 flex items-center justify-center mx-auto mb-2 text-neutral-400 text-lg shadow-2xs">
                 {mediaType === "VIDEO" ? "🎬" : "🖼️"}
               </div>
-              <p className="text-xs font-medium text-white/60">{slot.label}</p>
-              <p className="text-[11px] font-mono text-white/35 mt-0.5">
-                {slot.dimensions || "1200 × 900"} · Empty Placeholder
+              <p className="text-xs font-medium text-neutral-600">{slot.label}</p>
+              <p className="text-[11px] font-mono text-neutral-400 mt-0.5">
+                {slot.dimensions || "1200 × 900"}
               </p>
             </div>
           )}
 
           {hasActiveMedia && (
             <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded bg-black/75 backdrop-blur-md text-[10px] font-mono uppercase tracking-wider text-white/90 border border-white/15">
+              <span className="px-2 py-0.5 rounded bg-neutral-900/75 backdrop-blur-xs text-[10px] font-mono uppercase tracking-wider text-white">
                 {mediaType} · {sourceType}
               </span>
             </div>
@@ -337,54 +337,54 @@ export function MediaPlacementCard({
         {/* Media Type & Source Mode Toggles */}
         <div className="grid grid-cols-2 gap-2">
           {/* Media Type Toggle: IMAGE vs VIDEO */}
-          <div className="flex rounded-lg bg-black/40 p-1 border border-white/10">
+          <div className="flex rounded-lg bg-neutral-100 p-1 border border-neutral-200">
             <button
               type="button"
               onClick={() => setMediaType("IMAGE")}
               className={`flex-1 py-1.5 text-xs font-medium rounded-md transition ${
                 mediaType === "IMAGE"
-                  ? "bg-white/15 text-white shadow-sm"
-                  : "text-white/50 hover:text-white/80"
+                  ? "bg-white text-neutral-900 shadow-2xs"
+                  : "text-neutral-500 hover:text-neutral-800"
               }`}
             >
-              🖼️ Image
+              Image
             </button>
             <button
               type="button"
               onClick={() => setMediaType("VIDEO")}
               className={`flex-1 py-1.5 text-xs font-medium rounded-md transition ${
                 mediaType === "VIDEO"
-                  ? "bg-white/15 text-white shadow-sm"
-                  : "text-white/50 hover:text-white/80"
+                  ? "bg-white text-neutral-900 shadow-2xs"
+                  : "text-neutral-500 hover:text-neutral-800"
               }`}
             >
-              🎬 Video
+              Video
             </button>
           </div>
 
           {/* Source Type Toggle: UPLOAD vs URL */}
-          <div className="flex rounded-lg bg-black/40 p-1 border border-white/10">
+          <div className="flex rounded-lg bg-neutral-100 p-1 border border-neutral-200">
             <button
               type="button"
               onClick={() => setSourceType("UPLOAD")}
               className={`flex-1 py-1.5 text-xs font-medium rounded-md transition ${
                 sourceType === "UPLOAD"
-                  ? "bg-[#ff2d78] text-white shadow-sm"
-                  : "text-white/50 hover:text-white/80"
+                  ? "bg-bx-pink text-white shadow-2xs"
+                  : "text-neutral-500 hover:text-neutral-800"
               }`}
             >
-              ⬆️ File Upload
+              Upload
             </button>
             <button
               type="button"
               onClick={() => setSourceType("URL")}
               className={`flex-1 py-1.5 text-xs font-medium rounded-md transition ${
                 sourceType === "URL"
-                  ? "bg-[#ff2d78] text-white shadow-sm"
-                  : "text-white/50 hover:text-white/80"
+                  ? "bg-bx-pink text-white shadow-2xs"
+                  : "text-neutral-500 hover:text-neutral-800"
               }`}
             >
-              🔗 External URL
+              URL
             </button>
           </div>
         </div>
@@ -404,10 +404,10 @@ export function MediaPlacementCard({
             }}
             onDrop={onDrop}
             onClick={() => !uploading && fileInputRef.current?.click()}
-            className={`cursor-pointer rounded-xl border-2 border-dashed p-3.5 text-center transition ${
+            className={`cursor-pointer rounded-xl border-2 border-dashed p-3 text-center transition ${
               dragActive
-                ? "border-[#ff2d78] bg-[#ff2d78]/10"
-                : "border-white/15 bg-black/30 hover:border-white/30 hover:bg-white/[0.03]"
+                ? "border-bx-pink bg-pink-50"
+                : "border-neutral-200 bg-neutral-50/70 hover:border-pink-300 hover:bg-pink-50/40"
             }`}
           >
             <input
@@ -417,31 +417,31 @@ export function MediaPlacementCard({
               onChange={onFileInputChange}
               className="hidden"
             />
-            <div className="text-xs font-medium text-white/80">
+            <div className="text-xs font-medium text-neutral-700">
               {uploading ? (
-                <span className="text-[#ff2d78] animate-pulse">
-                  Uploading media asset...
+                <span className="text-bx-pink animate-pulse">
+                  Uploading...
                 </span>
               ) : (
                 <>
-                  <span className="text-[#ff2d78] font-semibold">Click to upload</span>{" "}
-                  or drag & drop file here
+                  <span className="text-bx-pink font-semibold">Click to upload</span>{" "}
+                  or drag &amp; drop
                 </>
               )}
             </div>
-            <p className="text-[11px] text-white/40 mt-1">
-              Supports .jpg, .png, .webp, .svg (up to 15MB) & .mp4, .webm (up to 60MB)
+            <p className="text-[11px] text-neutral-400 mt-0.5">
+              Images up to 15MB · Videos up to 60MB
             </p>
             {mediaUrl && (
-              <p className="text-[11px] font-mono text-[#00c864] truncate mt-1.5 px-2">
+              <p className="text-[11px] font-mono text-emerald-600 truncate mt-1.5 px-2">
                 {mediaUrl}
               </p>
             )}
           </div>
         ) : (
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/60 mb-1.5">
-              External Media URL (CDN / S3 / Direct Asset Link)
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-600 mb-1">
+              Media URL
             </label>
             <input
               type="url"
@@ -449,107 +449,96 @@ export function MediaPlacementCard({
               onChange={(e) => setMediaUrl(e.target.value)}
               placeholder={
                 mediaType === "VIDEO"
-                  ? "https://cdn.example.com/videos/showreel.mp4"
-                  : "https://cdn.example.com/images/hero-banner.webp"
+                  ? "https://cdn.example.com/video.mp4"
+                  : "https://cdn.example.com/image.webp"
               }
-              className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#ff2d78]"
+              className="w-full px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:border-bx-pink"
             />
           </div>
         )}
 
-        {/* ALT Text Input (Required for Accessibility & Image/Video Bot Indexing) */}
+        {/* ALT Text Input */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
-              ALT Text <span className="text-[#ff2d78]">*</span>
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-600">
+              ALT Text <span className="text-bx-pink">*</span>
             </label>
             <span className={`text-[11px] font-mono ${altStatusColor}`}>
-              {altLength} chars{" "}
-              {altLength >= 30 && altLength <= 135
-                ? "✓ Optimal SEO"
-                : "(Aim for 50–125)"}
+              {altLength} chars
             </span>
           </div>
           <input
             type="text"
             value={altText}
             onChange={(e) => setAltText(e.target.value)}
-            placeholder="Descriptive ALT text for screen readers & Google Image/Video bots..."
-            className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#ff2d78]"
+            placeholder="Describe this image or video..."
+            className="w-full px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:border-bx-pink"
           />
-          <p className="text-[10px] text-white/40 mt-1">
-            Injected into DOM <code className="text-white/60">alt</code> /{" "}
-            <code className="text-white/60">aria-label</code>, OpenGraph image alt, and Schema.org{" "}
-            <code className="text-white/60">caption</code>.
-          </p>
         </div>
 
-        {/* Expandable SEO Metadata (<head> & JSON-LD Schema) */}
-        <div className="rounded-xl border border-white/10 bg-black/30 overflow-hidden">
+        {/* Expandable SEO Metadata */}
+        <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 overflow-hidden">
           <button
             type="button"
             onClick={() => setSeoExpanded((prev) => !prev)}
-            className="w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs font-medium text-white/80 hover:bg-white/5 transition"
+            className="w-full px-3.5 py-2 flex items-center justify-between text-left text-xs font-medium text-neutral-700 hover:bg-neutral-100 transition"
           >
-            <span className="flex items-center gap-2">
-              <span className="text-[#00c864]">🔍</span>
-              <span>Search Engine Bot Metadata (&lt;head&gt; &amp; JSON-LD)</span>
-            </span>
-            <span className="text-white/40 text-[11px] font-mono">
-              {seoExpanded ? "Hide ▲" : "Configure ▼"}
+            <span>SEO Title &amp; Description</span>
+            <span className="text-neutral-400 text-[11px] font-mono">
+              {seoExpanded ? "Hide ▲" : "Edit ▼"}
             </span>
           </button>
 
           {seoExpanded && (
-            <div className="p-3.5 pt-2 border-t border-white/10 space-y-3">
+            <div className="p-3.5 pt-2 border-t border-neutral-200 space-y-2.5 bg-white">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/60 mb-1">
-                  SEO Title (Attribute &amp; Schema Name)
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+                  SEO Title
                 </label>
                 <input
                   type="text"
                   value={seoTitle}
                   onChange={(e) => setSeoTitle(e.target.value)}
                   placeholder={`${slot.label} | Beetrix360`}
-                  className="w-full px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#00c864]"
+                  className="w-full px-3 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/60 mb-1">
-                  SEO Caption / Description (JSON-LD ImageObject / VideoObject)
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+                  Caption / Description
                 </label>
                 <textarea
                   rows={2}
                   value={seoDescription}
                   onChange={(e) => setSeoDescription(e.target.value)}
-                  placeholder="Detailed context indexed by Googlebot in application/ld+json structured data..."
-                  className="w-full px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#00c864] resize-none"
+                  placeholder="Optional context for structured data..."
+                  className="w-full px-3 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:border-emerald-500 resize-none"
                 />
               </div>
             </div>
           )}
         </div>
 
-        {/* Apply Scope Selector (Single Page vs Category-Wide vs Site-Wide matching slot) */}
+        {/* Apply Scope Selector */}
         {slot.pageSlug !== "home" && (
-          <div className="pt-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-white/45 mb-1">
-              Placement Sync Scope
+          <div>
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+              Apply To
             </label>
             <select
               value={applyScope}
               onChange={(e) =>
                 setApplyScope(e.target.value as "page" | "category" | "all")
               }
-              className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs text-white/80 focus:outline-none focus:border-[#ff2d78]"
+              className="w-full px-2.5 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-700 focus:bg-white focus:outline-none focus:border-bx-pink"
             >
-              <option value="page">This page only ({slot.pageSlug})</option>
+              <option value="page">This page ({slot.pageSlug})</option>
               <option value="category">
-                All pages in {categoryLabel} with slot &ldquo;{slot.placeholderKey}&rdquo;
+                All in {categoryLabel}
               </option>
               <option value="all">
-                All website pages with slot &ldquo;{slot.placeholderKey}&rdquo;
+                All matching slots site-wide
               </option>
             </select>
           </div>
@@ -557,12 +546,12 @@ export function MediaPlacementCard({
 
         {/* Status Feedback Messages */}
         {errorMsg && (
-          <div className="px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+          <div className="px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
             {errorMsg}
           </div>
         )}
         {successMsg && (
-          <div className="px-3 py-2 rounded-lg bg-[#00c864]/10 border border-[#00c864]/30 text-xs text-[#00c864]">
+          <div className="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-700">
             {successMsg}
           </div>
         )}
@@ -570,7 +559,7 @@ export function MediaPlacementCard({
 
       {/* Card Footer Actions */}
       <div
-        className={`p-4 border-t border-white/10 bg-black/20 flex items-center gap-2 ${
+        className={`p-3.5 border-t border-neutral-100 bg-neutral-50/70 rounded-b-2xl flex items-center gap-2 ${
           canDelete ? "justify-between" : "justify-end"
         }`}
       >
@@ -579,13 +568,13 @@ export function MediaPlacementCard({
             type="button"
             onClick={handleRemoveMedia}
             disabled={removing || (!hasActiveMedia && !slot.isCustomSlot)}
-            className="px-3 py-2 rounded-lg text-xs font-medium text-white/60 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition disabled:opacity-30 disabled:pointer-events-none"
+            className="px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-500 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition disabled:opacity-30 disabled:pointer-events-none"
           >
             {removing
               ? "Resetting..."
               : slot.isCustomSlot
                 ? "Delete Slot"
-                : "Remove / Reset"}
+                : "Remove"}
           </button>
         )}
 
@@ -593,9 +582,9 @@ export function MediaPlacementCard({
           type="button"
           onClick={handleSave}
           disabled={saving || uploading}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#ff2d78] hover:bg-[#ff2d78]/90 text-white shadow-md shadow-[#ff2d78]/20 transition disabled:opacity-50"
+          className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-bx-pink hover:bg-bx-pink/90 text-white shadow-xs transition disabled:opacity-50"
         >
-          {saving ? "Saving..." : "Save Placement"}
+          {saving ? "Saving..." : "Save"}
         </button>
       </div>
     </div>

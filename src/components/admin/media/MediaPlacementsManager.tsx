@@ -315,59 +315,54 @@ export function MediaPlacementsManager({
 
   return (
     <div className="space-y-6">
-      {/* Global Overview & Action Header */}
-      <div className="rounded-2xl border border-white/10 bg-[#14141d] p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      {/* Header */}
+      <div className="rounded-2xl border border-neutral-200 bg-white p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-xs">
         <div>
-          <div className="flex items-center gap-2.5 mb-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider bg-[#ff2d78]/15 text-[#ff2d78] border border-[#ff2d78]/30">
-              Media &amp; SEO Registry
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider bg-pink-50 text-bx-pink border border-pink-200 font-semibold">
+              Media &amp; SEO
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#00c864]/15 text-[#00c864] border border-[#00c864]/30">
-              {totalConfiguredSlots} / {totalWebsiteSlots} Active Placements
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+              {totalConfiguredSlots} / {totalWebsiteSlots} Mapped
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">
-            Dynamic Page Media &amp; SEO Placement Manager
+          <h1 className="text-2xl font-bold font-heading text-neutral-900 tracking-tight">
+            Media &amp; SEO Placements
           </h1>
-          <p className="text-sm text-white/60 mt-1 max-w-3xl">
-            Upload images or videos (or attach external CDN URLs) to named placeholders across all{" "}
-            <strong className="text-white">{totalWebsitePages}</strong> website pages. Every placement
-            automatically injects <code className="text-[#00c864]">alt</code> text,{" "}
-            <code className="text-[#00c864]">&lt;head&gt;</code> OpenGraph/Twitter tags, and{" "}
-            <code className="text-[#00c864]">ImageObject</code> /{" "}
-            <code className="text-[#00c864]">VideoObject</code> JSON-LD for search engine crawlers.
+          <p className="text-xs text-neutral-500 mt-1">
+            Manage images, videos, and ALT metadata across {totalWebsitePages} pages.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleSyncToDynamoDb}
             disabled={syncingDb}
-            className="px-4 py-2.5 rounded-xl bg-[#00c864]/20 hover:bg-[#00c864]/30 border border-[#00c864]/40 text-xs font-semibold text-[#00c864] transition flex items-center gap-2 disabled:opacity-50"
-            title="Ensures all 4,609 placements are stored in AWS DynamoDB"
+            className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-700 transition flex items-center gap-2 disabled:opacity-50"
+            title="Sync seed placements to AWS DynamoDB"
           >
-            <span>{syncingDb ? "Syncing to DynamoDB..." : "Sync Cloud Database"}</span>
+            <span>{syncingDb ? "Syncing..." : "Sync Database"}</span>
           </button>
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition flex items-center gap-2"
+            className="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-bx-pink text-xs font-semibold text-white transition flex items-center gap-1.5 shadow-xs"
           >
-            <span className="text-[#ff2d78] text-base leading-none">+</span>
-            <span>Register Custom Placeholder</span>
+            <span className="text-base leading-none">+</span>
+            <span>Add Placeholder</span>
           </button>
         </div>
       </div>
 
       {syncMessage && (
-        <div className="rounded-xl border border-[#00c864]/30 bg-[#00c864]/10 p-4 text-xs font-mono text-[#00c864] flex items-center gap-3">
-          <span className="w-2 h-2 rounded-full bg-[#00c864] animate-pulse" />
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-mono text-emerald-700 flex items-center gap-2.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>{syncMessage}</span>
         </div>
       )}
 
-      {/* Step 1: Category Navigation Tabs */}
+      {/* Category Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {categories.map((cat) => {
           const isActive = selectedCategory === cat.id && !pageSearch.trim();
@@ -376,20 +371,20 @@ export function MediaPlacementsManager({
               key={cat.id}
               type="button"
               onClick={() => handleSelectCategory(cat.id)}
-              className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold border transition flex items-center gap-2.5 ${
+              className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-2 ${
                 isActive
-                  ? "bg-[#ff2d78] text-white border-[#ff2d78] shadow-lg shadow-[#ff2d78]/20"
-                  : "bg-[#14141d] text-white/70 border-white/10 hover:border-white/25 hover:text-white"
+                  ? "bg-bx-pink text-white border-bx-pink shadow-xs"
+                  : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-300 hover:text-neutral-900"
               }`}
             >
               <span>{cat.label}</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
                   isActive
-                    ? "bg-black/30 text-white"
+                    ? "bg-white/25 text-white"
                     : cat.configuredSlots > 0
-                      ? "bg-[#00c864]/15 text-[#00c864]"
-                      : "bg-white/5 text-white/45"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-neutral-100 text-neutral-500"
                 }`}
               >
                 {cat.configuredSlots}/{cat.totalSlots}
@@ -399,28 +394,26 @@ export function MediaPlacementsManager({
         })}
       </div>
 
-      {/* Step 2: Page-Based Tabs & Search Bar */}
-      <div className="rounded-2xl border border-white/10 bg-[#14141d] p-4 space-y-4">
+      {/* Page Tabs & Search */}
+      <div className="rounded-2xl border border-neutral-200 bg-white p-4 space-y-3 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/50">
-              Website Page Tabs ({filteredPages.length} pages)
-            </span>
-          </div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+            Pages ({filteredPages.length})
+          </span>
 
-          <div className="relative w-full md:w-80">
+          <div className="relative w-full md:w-72">
             <input
               type="search"
               value={pageSearch}
               onChange={(e) => setPageSearch(e.target.value)}
-              placeholder="Search any page by title or URL slug..."
-              className="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#ff2d78]"
+              placeholder="Search page title or slug..."
+              className="w-full px-3.5 py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:border-bx-pink"
             />
           </div>
         </div>
 
         {/* Horizontal Scrollable Page Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5">
           {filteredPages.map((pg) => {
             const isSelected = activePageGroup?.pageSlug === pg.pageSlug;
             const configured = pg.placements.filter((p) => p.isConfigured).length;
@@ -431,8 +424,8 @@ export function MediaPlacementsManager({
                 onClick={() => setSelectedPageSlug(pg.pageSlug)}
                 className={`shrink-0 px-3.5 py-2 rounded-xl text-left border transition flex items-center gap-2.5 ${
                   isSelected
-                    ? "bg-white text-black border-white font-semibold shadow-md"
-                    : "bg-black/40 text-white/75 border-white/10 hover:border-white/25 hover:text-white"
+                    ? "bg-pink-50 text-neutral-900 border-pink-300 font-semibold shadow-2xs"
+                    : "bg-neutral-50/70 text-neutral-700 border-neutral-200 hover:border-neutral-300 hover:bg-neutral-100"
                 }`}
               >
                 <div className="min-w-0">
@@ -441,7 +434,7 @@ export function MediaPlacementsManager({
                   </div>
                   <div
                     className={`text-[10px] font-mono truncate max-w-[200px] ${
-                      isSelected ? "text-black/60" : "text-white/40"
+                      isSelected ? "text-bx-pink" : "text-neutral-400"
                     }`}
                   >
                     {pg.pagePath}
@@ -451,11 +444,11 @@ export function MediaPlacementsManager({
                   className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold ${
                     isSelected
                       ? configured > 0
-                        ? "bg-[#00c864] text-black"
-                        : "bg-black/15 text-black/80"
+                        ? "bg-emerald-600 text-white"
+                        : "bg-pink-100 text-bx-pink"
                       : configured > 0
-                        ? "bg-[#00c864]/20 text-[#00c864]"
-                        : "bg-white/5 text-white/40"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-neutral-200/70 text-neutral-500"
                   }`}
                 >
                   {configured}/{pg.placements.length}
@@ -466,47 +459,36 @@ export function MediaPlacementsManager({
         </div>
       </div>
 
-      {/* Step 3: Active Page Banner & Slot Filters */}
+      {/* Active Page Bar & Slot Filters */}
       {activePageGroup && (
-        <div className="rounded-2xl border border-white/10 bg-[#14141d] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-lg font-bold text-white">
-                  {activePageGroup.pageTitle}
-                </h2>
-                <span className="px-2.5 py-0.5 rounded-md text-xs font-mono bg-white/5 text-white/70 border border-white/10">
-                  pageSlug: &ldquo;{activePageGroup.pageSlug}&rdquo;
-                </span>
-                <a
-                  href={activePageGroup.pagePath}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#2d7aff]/15 text-[#2d7aff] border border-[#2d7aff]/30 hover:bg-[#2d7aff]/25 transition"
-                >
-                  <span>View Live Page</span>
-                  <span>↗</span>
-                </a>
-              </div>
-              <p className="text-xs text-white/50 mt-1">
-                Configure {activePageGroup.placements.length} media placeholders for{" "}
-                <code className="text-white/75">{activePageGroup.pagePath}</code>. Mapped assets
-                render automatically in the page body and inject into{" "}
-                <code className="text-white/75">&lt;head&gt;</code> &amp;{" "}
-                <code className="text-white/75">application/ld+json</code>.
-              </p>
-            </div>
+        <div className="rounded-2xl border border-neutral-200 bg-white p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-base font-bold font-heading text-neutral-900">
+              {activePageGroup.pageTitle}
+            </h2>
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-neutral-100 text-neutral-600 border border-neutral-200">
+              {activePageGroup.pagePath}
+            </span>
+            <a
+              href={activePageGroup.pagePath}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition"
+            >
+              <span>View Live</span>
+              <span>↗</span>
+            </a>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex rounded-xl bg-black/40 p-1 border border-white/10">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex rounded-xl bg-neutral-100 p-1 border border-neutral-200">
               <button
                 type="button"
                 onClick={() => setSlotStatusFilter("all")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
                   slotStatusFilter === "all"
-                    ? "bg-white/15 text-white"
-                    : "text-white/50 hover:text-white/80"
+                    ? "bg-white text-neutral-900 shadow-2xs"
+                    : "text-neutral-500 hover:text-neutral-800"
                 }`}
               >
                 All ({activePageGroup.placements.length})
@@ -514,10 +496,10 @@ export function MediaPlacementsManager({
               <button
                 type="button"
                 onClick={() => setSlotStatusFilter("configured")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
                   slotStatusFilter === "configured"
-                    ? "bg-[#00c864]/20 text-[#00c864]"
-                    : "text-white/50 hover:text-white/80"
+                    ? "bg-emerald-600 text-white shadow-2xs"
+                    : "text-neutral-500 hover:text-neutral-800"
                 }`}
               >
                 Mapped (
@@ -530,10 +512,10 @@ export function MediaPlacementsManager({
               <button
                 type="button"
                 onClick={() => setSlotStatusFilter("empty")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
                   slotStatusFilter === "empty"
-                    ? "bg-white/15 text-white"
-                    : "text-white/50 hover:text-white/80"
+                    ? "bg-white text-neutral-900 shadow-2xs"
+                    : "text-neutral-500 hover:text-neutral-800"
                 }`}
               >
                 Empty (
@@ -549,14 +531,14 @@ export function MediaPlacementsManager({
               type="search"
               value={slotSearch}
               onChange={(e) => setSlotSearch(e.target.value)}
-              placeholder="Filter placeholders..."
-              className="px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#ff2d78] w-48"
+              placeholder="Filter slots..."
+              className="px-3 py-1.5 rounded-xl bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:border-bx-pink w-44"
             />
           </div>
         </div>
       )}
 
-      {/* Step 4: Placeholder Cards Grid */}
+      {/* Placeholder Cards Grid */}
       {visibleSlots.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {visibleSlots.map((slot) => (
@@ -571,9 +553,9 @@ export function MediaPlacementsManager({
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-white/10 bg-[#14141d] p-12 text-center">
-          <p className="text-sm text-white/60">
-            No media placeholders match your current filter on this page.
+        <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center shadow-xs">
+          <p className="text-sm text-neutral-500">
+            No placeholders match this filter.
           </p>
           <button
             type="button"
@@ -581,31 +563,31 @@ export function MediaPlacementsManager({
               setSlotStatusFilter("all");
               setSlotSearch("");
             }}
-            className="mt-3 px-4 py-2 rounded-lg bg-white/10 text-xs font-medium text-white hover:bg-white/15 transition"
+            className="mt-3 px-4 py-2 rounded-lg bg-neutral-100 text-xs font-medium text-neutral-700 hover:bg-neutral-200 transition"
           >
-            Reset Slot Filters
+            Reset Filters
           </button>
         </div>
       )}
 
       {/* Modal: Register New Custom Placeholder Key */}
       {showAddModal && activePageGroup && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#161622] p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="fixed inset-0 z-50 bg-neutral-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
               <div>
-                <h3 className="text-base font-bold text-white">
-                  Register Custom Placeholder Key
+                <h3 className="text-base font-bold font-heading text-neutral-900">
+                  Add Custom Placeholder
                 </h3>
-                <p className="text-xs text-white/50 mt-0.5">
-                  Page: <span className="text-white/80">{activePageGroup.pageTitle}</span> (
-                  <code className="text-[#ff2d78]">{activePageGroup.pageSlug}</code>)
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  {activePageGroup.pageTitle} (
+                  <code className="text-bx-pink">{activePageGroup.pageSlug}</code>)
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="text-white/40 hover:text-white text-lg leading-none"
+                className="text-neutral-400 hover:text-neutral-700 text-lg leading-none"
               >
                 ✕
               </button>
@@ -613,42 +595,42 @@ export function MediaPlacementsManager({
 
             <form onSubmit={handleRegisterCustomSlot} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-white/70 mb-1">
-                  Placeholder Key <span className="text-[#ff2d78]">*</span>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  Placeholder Key <span className="text-bx-pink">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={newKey}
                   onChange={(e) => setNewKey(e.target.value)}
-                  placeholder="e.g. hero_banner, about_team_video, feature_card_1"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs font-mono text-white focus:outline-none focus:border-[#ff2d78]"
+                  placeholder="e.g. hero_banner, feature_card_1"
+                  className="w-full px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200 text-xs font-mono text-neutral-900 focus:bg-white focus:outline-none focus:border-bx-pink"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-white/70 mb-1">
-                  Human-Readable Label <span className="text-[#ff2d78]">*</span>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  Label <span className="text-bx-pink">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
-                  placeholder="e.g. Hero Section Feature Video"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white focus:outline-none focus:border-[#ff2d78]"
+                  placeholder="e.g. Hero Section Banner"
+                  className="w-full px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 focus:bg-white focus:outline-none focus:border-bx-pink"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-white/70 mb-1">
-                    Default Media Type
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                    Media Type
                   </label>
                   <select
                     value={newMediaType}
                     onChange={(e) => setNewMediaType(e.target.value as MediaType)}
-                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white focus:outline-none focus:border-[#ff2d78]"
+                    className="w-full px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 focus:bg-white focus:outline-none focus:border-bx-pink"
                   >
                     <option value="IMAGE">IMAGE</option>
                     <option value="VIDEO">VIDEO</option>
@@ -656,34 +638,34 @@ export function MediaPlacementsManager({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-white/70 mb-1">
-                    Aspect / Dimensions
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                    Dimensions
                   </label>
                   <input
                     type="text"
                     value={newDimensions}
                     onChange={(e) => setNewDimensions(e.target.value)}
                     placeholder="1200 × 900"
-                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs font-mono text-white focus:outline-none focus:border-[#ff2d78]"
+                    className="w-full px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200 text-xs font-mono text-neutral-900 focus:bg-white focus:outline-none focus:border-bx-pink"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-white/70 mb-1">
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">
                   Default ALT Text
                 </label>
                 <input
                   type="text"
                   value={newAltText}
                   onChange={(e) => setNewAltText(e.target.value)}
-                  placeholder="Descriptive alt text for search bots & screen readers"
-                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white focus:outline-none focus:border-[#ff2d78]"
+                  placeholder="Short description of the media"
+                  className="w-full px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-900 focus:bg-white focus:outline-none focus:border-bx-pink"
                 />
               </div>
 
               {addError && (
-                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
                   {addError}
                 </p>
               )}
@@ -692,16 +674,16 @@ export function MediaPlacementsManager({
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium text-white/60 hover:text-white"
+                  className="px-4 py-2 rounded-lg text-xs font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addingSlot}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#ff2d78] text-white hover:bg-[#ff2d78]/90 transition disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-bx-pink text-white hover:bg-bx-pink/90 transition disabled:opacity-50"
                 >
-                  {addingSlot ? "Registering..." : "Register Placeholder"}
+                  {addingSlot ? "Adding..." : "Add Placeholder"}
                 </button>
               </div>
             </form>
