@@ -86,7 +86,7 @@ export default async function AdminDashboardLayout({
           <div className="flex items-center gap-3">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
             <span className="text-xs font-mono text-neutral-500 uppercase tracking-wider font-medium">
-              AWS Amplify + DynamoDB Storage Engine
+              Beetrix360 Admin Dashboard 
             </span>
           </div>
           <div className="flex items-center gap-4">
