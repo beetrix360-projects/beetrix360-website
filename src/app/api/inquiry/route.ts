@@ -1,73 +1,87 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendLeadInquiry, getLeadInquiries } from "@/lib/email-service";
+import { inquirySchema } from "@/lib/inquiry";
 import { getSessionUser } from "@/lib/auth";
 
+export const runtime = "nodejs";
+
+async function readBody(req: Request): Promise<Record<string, unknown>> {
+  const contentType = req.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    return (await req.json()) as Record<string, unknown>;
+  }
+  if (
+    contentType.includes("multipart/form-data") ||
+    contentType.includes("application/x-www-form-urlencoded")
+  ) {
+    const formData = await req.formData();
+    const raw = Object.fromEntries(formData.entries());
+    return {
+      ...raw,
+      whatsapp: raw.whatsapp || raw.phone || "",
+      website: raw.website || raw.domain || "",
+      goal: raw.goal || raw.notes || "",
+      notes: raw.notes || raw.message || "",
+    };
+  }
+  return (await req.json()) as Record<string, unknown>;
+}
+
 export async function POST(req: NextRequest) {
+  let body: Record<string, unknown>;
   try {
-    const contentType = req.headers.get("content-type") || "";
-    let data: any = {};
+    body = await readBody(req);
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
 
-    if (contentType.includes("application/json")) {
-      data = await req.json();
-    } else if (contentType.includes("multipart/form-data") || contentType.includes("application/x-www-form-urlencoded")) {
-      const formData = await req.formData();
-      data = {
-        name: formData.get("name")?.toString() || "",
-        email: formData.get("email")?.toString() || "",
-        whatsapp: formData.get("whatsapp")?.toString() || formData.get("phone")?.toString() || "",
-        website: formData.get("website")?.toString() || formData.get("domain")?.toString() || "",
-        goal: formData.get("goal")?.toString() || formData.get("notes")?.toString() || "",
-        budget: formData.get("budget")?.toString() || "",
-        notes: formData.get("notes")?.toString() || formData.get("message")?.toString() || "",
-        pageUrl: formData.get("pageUrl")?.toString() || req.headers.get("referer") || "",
-        sectionName: formData.get("sectionName")?.toString() || "Website Form",
-        buttonName: formData.get("buttonName")?.toString() || "Submit",
-      };
-    } else {
-      // Fallback query or json try
-      try {
-        data = await req.json();
-      } catch {
-        data = {};
-      }
-    }
+  const parsed = inquirySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Please check your name and email." },
+      { status: 400 }
+    );
+  }
 
-    if (!data.name || !data.email) {
+  const lead = parsed.data;
+
+  // Spam trap filled in: answer normally, but save/send nothing.
+  if (lead.fax_number) {
+    return NextResponse.json({ success: true, ok: true }, { status: 200 });
+  }
+
+  try {
+    const result = await sendLeadInquiry({
+      name: lead.name,
+      email: lead.email,
+      whatsapp: lead.whatsapp || undefined,
+      website: lead.website || undefined,
+      goal: lead.goal || undefined,
+      budget: lead.budget || undefined,
+      notes: lead.notes || undefined,
+      pageUrl: lead.pageUrl || req.headers.get("referer") || "https://www.beetrix360.com",
+      sectionName: lead.sectionName || "Website Form",
+      buttonName: lead.buttonName || "Submit",
+    });
+
+    if (!result.saved && !result.emailSent) {
       return NextResponse.json(
-        { error: "Name and email are required fields." },
-        { status: 400 }
+        { error: "We could not send your request. Please try again." },
+        { status: 502 }
       );
     }
-
-    // Default page URL if not supplied
-    if (!data.pageUrl) {
-      data.pageUrl = req.headers.get("referer") || "https://www.beetrix360.com";
-    }
-
-    const result = await sendLeadInquiry({
-      name: data.name,
-      email: data.email,
-      whatsapp: data.whatsapp,
-      website: data.website,
-      goal: data.goal,
-      budget: data.budget,
-      notes: data.notes,
-      pageUrl: data.pageUrl,
-      sectionName: data.sectionName,
-      buttonName: data.buttonName,
-    });
 
     return NextResponse.json(result, { status: 200 });
   } catch (err: any) {
     console.error("[API /api/inquiry Error]:", err);
     return NextResponse.json(
-      { error: err.message || "Failed to process inquiry" },
+      { error: "We could not send your request. Please try again." },
       { status: 500 }
     );
   }
 }
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   // Only authenticated admins can fetch full list
   const user = await getSessionUser();
   if (!user) {
@@ -77,4 +91,3 @@ export async function GET(req: NextRequest) {
   const inquiries = await getLeadInquiries();
   return NextResponse.json({ inquiries }, { status: 200 });
 }
-
